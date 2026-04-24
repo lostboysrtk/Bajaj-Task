@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Node Hierarchy Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --surface-color: #1e293b;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Section 1 — Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%);
+    }
+
+    .badge-top {
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      background: rgba(30, 41, 59, 0.5);
+    }
+
+    .hero h1 {
+      font-size: 4rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 4rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--surface-color);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .stat-card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      padding: 1rem 1.5rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* Container for sections */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+
+    h2 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    /* Section 2 — How It Works */
+    .steps-row {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .step-card {
+      flex: 1;
+      background-color: var(--surface-color);
+      padding: 2rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      background-color: var(--accent-primary);
+      color: white;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .step-card h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.25rem;
+    }
+
+    .step-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Section 3 — Usage Guide */
+    .usage-guide {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .rules-list li::before {
+      content: '→';
+      color: var(--accent-primary);
+      font-weight: bold;
+    }
+
+    .code-block {
+      background-color: #000;
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .example-note {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+      font-style: italic;
+    }
+
+    /* Section 4 — The Tool */
+    .tool-header p {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .tool-container {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 2rem;
+    }
+
+    .input-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    textarea {
+      width: 100%;
+      background-color: #000;
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      resize: vertical;
+      min-height: 300px;
+      line-height: 1.5;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .hint {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .output-panel {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 2rem;
+      min-height: 400px;
+      position: relative;
+    }
+
+    .placeholder-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    /* Results */
+    .identity-bar {
+      display: flex;
+      gap: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1.5rem;
+    }
+
+    .id-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .id-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .id-value {
+      font-weight: 600;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .summary-card {
+      background-color: rgba(0,0,0,0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+    }
+
+    .summary-card .val {
+      font-size: 2rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin-bottom: 0.25rem;
+    }
+
+    .summary-card .lbl {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .text-green { color: var(--accent-green); }
+    .text-amber { color: var(--accent-amber); }
+    .text-blue { color: var(--accent-primary); }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      margin-top: 2rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .hierarchy-card {
+      background-color: #000;
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .root-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin-bottom: 1rem;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-tree {
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--accent-green);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .status-cycle {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .tree-depth {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .tree-view {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+    }
+
+    .tree-node-wrapper {
+      margin-left: 1.5rem;
+      border-left: 1px solid var(--border-color);
+      padding-left: 1rem;
+      position: relative;
+      margin-top: 0.5rem;
+    }
+
+    .tree-node-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0.75rem;
+      left: 0;
+      width: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .tree-pill {
+      display: inline-block;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.25rem;
+    }
+
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+    }
+
+    .chip-invalid {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .chip-duplicate {
+      background-color: rgba(245, 158, 11, 0.1);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .error-banner {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .loading-spinner {
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top: 3px solid var(--accent-primary);
+      border-radius: 50%;
+      width: 2rem;
+      height: 2rem;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Section 5 — API Reference */
+    .api-endpoint {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .syntax-key { color: #818cf8; }
+    .syntax-string { color: #34d399; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: rgba(59, 130, 246, 0.1);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    tr:nth-child(even) {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    td { color: var(--text-muted); }
+    td:first-child { font-family: var(--font-mono); color: var(--text-main); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.5rem; }
+      .hero-stats { flex-direction: column; gap: 1rem; }
+      .steps-row, .usage-guide, .tool-container { grid-template-columns: 1fr; flex-direction: column; }
+      .summary-cards { grid-template-columns: 1fr; }
+      .identity-bar { flex-direction: column; gap: 1rem; }
+      table { display: block; overflow-x: auto; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Section 1 -->
+  <section class="hero">
+    <div class="badge-top">Bajaj Finserv Health × SRM</div>
+    <h1>Node Hierarchy Engine</h1>
+    <p>Parse tree structures, detect cycles, and analyze hierarchical relationships — instantly.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" onclick="document.getElementById('tool').scrollIntoView({ behavior: 'smooth' })">Try It Now</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('how-it-works').scrollIntoView({ behavior: 'smooth' })">View Docs</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">&lt; 3s Response</div>
+      <div class="stat-card">50 Node Limit</div>
+      <div class="stat-card">REST API</div>
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section id="how-it-works" class="container">
+    <h2>How It Works</h2>
+    <div class="steps-row">
+      <div class="step-card">
+        <div class="step-badge">1</div>
+        <h3>Enter Edges</h3>
+        <p>Enter node relationships in A-&gt;B format, one per line or comma separated.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-badge">2</div>
+        <h3>API Processes</h3>
+        <p>The API validates entries, builds trees, detects cycles, and removes duplicates.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-badge">3</div>
+        <h3>View Results</h3>
+        <p>Get a full breakdown of hierarchies, cycle detection, depth analysis, and summary stats.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section class="container usage-guide">
+    <div>
+      <h2>Usage Guide</h2>
+      <ul class="rules-list">
+        <li>Format: X-&gt;Y where X and Y are single uppercase letters A–Z</li>
+        <li>One edge per line, or comma-separated on one line</li>
+        <li>Self-loops like A-&gt;A are treated as invalid</li>
+        <li>Duplicate edges are recorded but only counted once</li>
+        <li>Multi-character nodes like AB-&gt;C are invalid</li>
+      </ul>
+    </div>
+    <div>
+      <div class="code-block">A->B
+A->C
+B->D
+C->E
+E->F
+X->Y
+Y->Z
+Z->X
+P->Q
+Q->R
+G->H
+G->H
+G->I
+hello
+1->2
+A-></div>
+      <p class="example-note">This example contains a cycle (X→Y→Z→X), duplicates, and invalid entries.</p>
+    </div>
+  </section>
+
+  <!-- Section 4 -->
+  <section id="tool" class="container">
+    <div class="tool-header">
+      <h2>Try It</h2>
+      <p>Paste your node edges below and hit Analyze</p>
+    </div>
+    <div class="tool-container">
+      <div class="input-panel">
+        <textarea id="edgeInput" placeholder="A->B&#10;A->C&#10;B->D&#10;..."></textarea>
+        <button class="btn btn-primary" id="analyzeBtn" onclick="analyze()">Analyze</button>
+        <button class="btn btn-ghost" onclick="loadExample()">Load Example</button>
+        <p class="hint">Separate edges with newlines or commas</p>
+      </div>
+      <div class="output-panel" id="outputPanel">
+        <div class="placeholder-state" id="placeholderState">
+          <div>Results will appear here</div>
+        </div>
+        <div id="loadingState" style="display: none; height: 100%; display: flex; align-items: center; justify-content: center;">
+          <div class="loading-spinner"></div>
+        </div>
+        <div id="errorBanner" class="error-banner" style="display: none;"></div>
+        <div id="resultsContent" style="display: none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5 -->
+  <section class="container">
+    <h2>API Reference</h2>
+    <div class="api-endpoint code-block">
+POST /bfhl
+Content-Type: application/json
+<button class="copy-btn" onclick="copyApi(this)">Copy</button>
+<br><br>
+{
+  <span class="syntax-key">"data"</span>: [<span class="syntax-string">"A->B"</span>, <span class="syntax-string">"A->C"</span>, <span class="syntax-string">"B->D"</span>]
+}</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>user_id</td><td>string</td><td>Format: "fullname_ddmmyyyy"</td></tr>
+        <tr><td>email_id</td><td>string</td><td>College email address</td></tr>
+        <tr><td>college_roll_number</td><td>string</td><td>College roll number</td></tr>
+        <tr><td>hierarchies</td><td>array</td><td>Array of hierarchy objects</td></tr>
+        <tr><td>invalid_entries</td><td>string[]</td><td>Entries failing validation</td></tr>
+        <tr><td>duplicate_edges</td><td>string[]</td><td>Repeated valid edges</td></tr>
+        <tr><td>summary</td><td>object</td><td>total_trees, total_cycles, largest_tree_root</td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Hierarchy Object</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>root</td><td>string</td><td>Root node label</td></tr>
+        <tr><td>tree</td><td>object</td><td>Nested tree structure (empty if cycle)</td></tr>
+        <tr><td>depth</td><td>number</td><td>Longest root-to-leaf path</td></tr>
+        <tr><td>has_cycle</td><td>boolean</td><td>Present only if cycle detected</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 6 -->
+  <footer>
+    <div>Node Hierarchy Engine — Bajaj Finserv Health Challenge</div>
+    <div>Built by Sarthak Sharma · RA2311056010097 · SRM IST</div>
+  </footer>
+
+  <script>
+    const API_BASE = "http://localhost:3000";
+
+    function loadExample() {
+      document.getElementById('edgeInput').value = "A->B,A->C,B->D,C->E,E->F,X->Y,Y->Z,Z->X,P->Q,Q->R,G->H,G->H,G->I,hello,1->2,A->";
+    }
+
+    function copyApi(btn) {
+      navigator.clipboard.writeText("POST /bfhl\nContent-Type: application/json\n\n{\n  \"data\": [\"A->B\", \"A->C\", \"B->D\"]\n}");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+    }
+
+    async function analyze() {
+      const input = document.getElementById('edgeInput').value;
+      const data = input.split(/[\n,]+/).map(s => s.trim()).filter(s => s.length > 0);
+      
+      const btn = document.getElementById('analyzeBtn');
+      const placeholder = document.getElementById('placeholderState');
+      const loading = document.getElementById('loadingState');
+      const results = document.getElementById('resultsContent');
+      const errBanner = document.getElementById('errorBanner');
+
+      btn.disabled = true;
+      if (placeholder) placeholder.style.display = 'none';
+      results.style.display = 'none';
+      errBanner.style.display = 'none';
+      loading.style.display = 'flex';
+
+      try {
+        const res = await fetch(`${API_BASE}/bfhl`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data })
+        });
+        
+        if (!res.ok) throw new Error('Failed');
+        const json = await res.json();
+        renderOutput(json);
+        loading.style.display = 'none';
+        results.style.display = 'block';
+      } catch (e) {
+        loading.style.display = 'none';
+        errBanner.textContent = "API request failed. Make sure the backend is running and CORS is enabled.";
+        errBanner.style.display = 'block';
+        if (results.innerHTML !== '') results.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderTree(node, treeObj) {
+      let html = `<div class="tree-pill">${node}</div>`;
+      if (treeObj && Object.keys(treeObj).length > 0) {
+        for (const child in treeObj) {
+          html += `<div class="tree-node-wrapper">${renderTree(child, treeObj[child])}</div>`;
+        }
+      }
+      return html;
+    }
+
+    function renderOutput(data) {
+      const container = document.getElementById('resultsContent');
+      
+      let html = `
+        <div class="identity-bar">
+          <div class="id-item"><span class="id-label">User ID</span><span class="id-value">${data.user_id}</span></div>
+          <div class="id-item"><span class="id-label">Email</span><span class="id-value">${data.email_id}</span></div>
+          <div class="id-item"><span class="id-label">Roll Number</span><span class="id-value">${data.college_roll_number}</span></div>
+        </div>
+
+        <div class="summary-cards">
+          <div class="summary-card"><div class="val text-green">${data.summary.total_trees}</div><div class="lbl">Total Trees</div></div>
+          <div class="summary-card"><div class="val text-amber">${data.summary.total_cycles}</div><div class="lbl">Total Cycles</div></div>
+          <div class="summary-card"><div class="val text-blue">${data.summary.largest_tree_root || 'None'}</div><div class="lbl">Largest Tree Root</div></div>
+        </div>
+
+        <h3 class="section-title">Hierarchies</h3>
+      `;
+
+      data.hierarchies.forEach(h => {
+        html += `<div class="hierarchy-card">
+          <div class="root-badge">${h.root}</div>`;
+        
+        if (h.has_cycle) {
+          html += `<div class="status-badge status-cycle">Cyclic</div>
+                   <p style="color: var(--text-muted); font-size: 0.875rem;">This group contains a cycle — no tree structure available</p>`;
+        } else {
+          html += `<div class="status-badge status-tree">Tree</div>
+                   <div class="tree-depth">Depth: ${h.depth}</div>
+                   <div class="tree-view">${renderTree(h.root, h.tree[h.root] || {})}</div>`;
+        }
+        html += `</div>`;
+      });
+
+      if (data.hierarchies.length === 0) {
+        html += `<p style="color: var(--text-muted);">None</p>`;
+      }
+
+      html += `<h3 class="section-title">Invalid Entries</h3><div class="tags-container">`;
+      if (data.invalid_entries.length > 0) {
+        data.invalid_entries.forEach(e => html += `<div class="chip chip-invalid">${e}</div>`);
+      } else {
+        html += `<span style="color: var(--text-muted);">None</span>`;
+      }
+      html += `</div>`;
+
+      html += `<h3 class="section-title">Duplicate Edges</h3><div class="tags-container">`;
+      if (data.duplicate_edges.length > 0) {
+        data.duplicate_edges.forEach(e => html += `<div class="chip chip-duplicate">${e}</div>`);
+      } else {
+        html += `<span style="color: var(--text-muted);">None</span>`;
+      }
+      html += `</div>`;
+
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
